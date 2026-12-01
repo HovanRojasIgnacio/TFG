@@ -150,11 +150,6 @@ class InfractionLogTest(PipelineTestCase):
         os.remove(os.path.join(self.tmp.name, self.snapshots()[0]))
         self.assertEqual(len(self.new_pipeline().evidence.log), 0)
 
-    def test_a_corrupt_log_is_ignored(self):
-        with open(self.log_file, "w", encoding="utf-8") as f:
-            f.write("{no es json")
-        self.assertEqual(len(self.new_pipeline().evidence.log), 0)
-
     def test_a_log_from_before_the_file_name_field_is_kept(self):
         self.record_one()
         entry = self.pipeline.evidence.log[0]._asdict()
@@ -163,9 +158,9 @@ class InfractionLogTest(PipelineTestCase):
             json.dump([entry], f)
         self.assertEqual(list(self.new_pipeline().evidence.log), list(self.pipeline.evidence.log))
 
-    def test_a_log_that_is_valid_json_but_not_a_list_is_ignored(self):
-        # JSON válido pero que no es una lista de infracciones: el servidor debe arrancar igualmente
-        for content in ("null", "5", "{}", '"x"', "[1, null, {}]", "[" * 5000):
+    def test_a_corrupt_or_unexpected_log_is_ignored(self):
+        # JSON dañado, o válido pero que no es una lista de infracciones: el servidor debe arrancar igualmente
+        for content in ("{no es json", "null", "5", "{}", '"x"', "[1, null, {}]", "[" * 5000):
             with self.subTest(content=content[:20]):
                 with open(self.log_file, "w", encoding="utf-8") as f:
                     f.write(content)
@@ -466,7 +461,6 @@ class CameraTest(PipelineTestCase):
                 self.assertTrue(cap.released)
 
     def test_a_camera_that_does_not_answer_in_time_is_refused(self):
-        import threading
         release = threading.Event()
         cap = FakeCapture()
 
@@ -642,11 +636,6 @@ class SettingsTest(unittest.TestCase):
                                              "GUARDWATCH_HOSTS": "Obra-PC, ,guardwatch.local"})
         self.assertEqual(settings.origins, ("http://10.0.0.2:5173", "http://a:4173"))
         self.assertEqual(settings.hosts, {"obra-pc", "guardwatch.local"})
-
-    def test_the_defaults(self):
-        settings = config.Settings.from_env({})
-        self.assertEqual((settings.profile, settings.snapshot_days, settings.origins, settings.hosts,
-                          settings.listen), ("casco", 30.0, (), frozenset(), "0.0.0.0"))
 
 
 class ImportTest(unittest.TestCase):

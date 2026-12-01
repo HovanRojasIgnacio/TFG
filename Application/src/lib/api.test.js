@@ -23,18 +23,12 @@ const answer = (status, body) => ({
   }
 });
 
-test('la dirección se forma con la base y la ruta', async () => {
+test('GET pide la dirección formada con la base y la ruta y devuelve el JSON', async () => {
   let url;
-  await withFetch(async (u) => { url = u; return answer(200, {}); }, async () => {
-    await getJson('/api/stats');
-  });
-  assert.equal(url, 'http://localhost:8000/api/stats');
-});
-
-test('GET devuelve el JSON de la respuesta', async () => {
-  await withFetch(async () => answer(200, { fps: 12 }), async () => {
+  await withFetch(async (u) => { url = u; return answer(200, { fps: 12 }); }, async () => {
     assert.deepEqual(await getJson('/api/stats'), { fps: 12 });
   });
+  assert.equal(url, 'http://localhost:8000/api/stats');
 });
 
 test('GET lanza un error con un estado 500', async () => {
