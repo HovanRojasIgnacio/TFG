@@ -61,18 +61,12 @@ class EngineIsStaleTest(ModeFolderTestCase):
         self.write_source(self.signature())
         self.assertFalse(runtime.engine_is_stale(self.base))
 
-    def test_engine_from_another_gpu_is_stale(self):
+    def test_an_engine_from_another_gpu_tensorrt_or_weights_is_stale(self):
         # El caso real: el proyecto se copió de un equipo con una RTX 5060 junto con su best.engine.source
-        self.write_source(self.signature(gpu="NVIDIA GeForce RTX 5060"))
-        self.assertTrue(runtime.engine_is_stale(self.base))
-
-    def test_engine_from_another_tensorrt_is_stale(self):
-        self.write_source(self.signature(tensorrt="10.13.0"))
-        self.assertTrue(runtime.engine_is_stale(self.base))
-
-    def test_engine_from_other_weights_is_stale(self):
-        self.write_source(self.signature(weights_sha256="0" * 64))
-        self.assertTrue(runtime.engine_is_stale(self.base))
+        for change in ({"gpu": "NVIDIA GeForce RTX 5060"}, {"tensorrt": "10.13.0"}, {"weights_sha256": "0" * 64}):
+            with self.subTest(change=change):
+                self.write_source(self.signature(**change))
+                self.assertTrue(runtime.engine_is_stale(self.base))
 
     def test_old_record_with_only_the_hash_is_stale(self):
         # Formato anterior: solo el SHA-256 de los pesos, sin GPU ni versión de TensorRT

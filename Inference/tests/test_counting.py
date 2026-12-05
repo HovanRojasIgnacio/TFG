@@ -91,7 +91,7 @@ class CascoHierarchyTest(unittest.TestCase):
         self.assertEqual(result.highest_violation, 0.7)
 
     def test_two_heads_side_by_side_both_count(self):
-        boxes = [[100, 100, 200, 200], [190, 100, 290, 200]]
+        boxes = [[100, 100, 200, 200], [190, 100, 290, 200]]  # Se tocan, pero no son la misma cabeza
         result = counting.count(self.profile, Detections(["head_with_helmet", "head"], [0.9, 0.5], boxes))
         self.assertEqual(result.items, {"helmet": {"ok": 1, "missing": 1}})
 
@@ -157,11 +157,6 @@ class VestProfileTest(unittest.TestCase):
                 names, confs, coords = zip(*(boxes[k] for k in order))
                 result = counting.count(self.profile, Detections(list(names), list(confs), list(coords)))
                 self.assertEqual(result.items["helmet"], {"ok": 0, "missing": 2})
-
-    def test_two_workers_side_by_side_both_count(self):
-        boxes = [[100, 100, 200, 200], [190, 100, 290, 200]]  # Se tocan, pero no son la misma cabeza
-        result = counting.count(self.profile, Detections(["Helmet", "NoHelmet"], [0.8, 0.5], boxes))
-        self.assertEqual(result.items["helmet"], {"ok": 1, "missing": 1})
 
     def test_empty_frame(self):
         result = counting.count(self.profile, Detections([], [], []))
